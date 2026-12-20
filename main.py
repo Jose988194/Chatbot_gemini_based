@@ -30,38 +30,26 @@ async def home(request: Request):
         request= request
     )
 
-@app.post("/current_model")
-async def get_current_model(request: Request):
-    global current_model  # Default model if not provided
-
-    data = await request.json()
-    selected_model = data["model"]
-    print(selected_model)
-
-    if selected_model == "gemini_flash":
-        current_model = Gemini_flash
-    elif selected_model == "gemini_3_8":
-        current_model = Gemini_3_8
-    else:
-        current_model = "qwen3:4b-instruct"
-
-    return {"status": "ok", "model": current_model}
-
 @app.post("/chatbot")
 async def handle_prompt(request: Request):
 
     data = await request.json()
     input_text = data["prompt"]
-    model = current_model  # Default model if not provided
+    selectedModel = data["model"]  # Default model if not provided
 
     messages = build_memory(input_text)
 
-    if model == "qwen3:4b-instruct":
+    if selectedModel == "gemini_flash":
+        print("Generando respuesta con gemini flash")
+        response = generate_Gemini(messages, Gemini_flash) 
+    elif selectedModel == "gemini_3_8":
+       print("Generando respuesta con gemini 3.8")
+       response = generate_Gemini(messages, Gemini_3_8)
+    else:
         print("Generando respuesta con el modelo Ollama...")
         response = generate_ollama(messages)
-    else:
-       print("Generando respuesta con el modelo de google")
-       response = generate_Gemini(input_text, model)
+    
+    messages.append({"role": "assistant", "content": response})
        
     return response
 

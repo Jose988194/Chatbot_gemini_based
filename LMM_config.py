@@ -1,6 +1,5 @@
 # Import necessary packages
 import os
-import re
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -23,5 +22,4 @@ Gemini_flash = ChatGoogleGenerativeAI(
 def generate_Gemini(prompt_txt, model_name):
     generated_response = model_name.invoke(prompt_txt)
     text = generated_response.text
-    clear_response = re.sub(r'[^a-zA/-ZáéíóúÁÉÍÓÚñÑ\s]', '', text)
-    return clear_response.strip()
+    return text.strip()

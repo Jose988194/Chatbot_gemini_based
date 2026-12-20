@@ -11,7 +11,7 @@ Aplicación web de chatbot impulsada por inteligencia artificial, desarrollada c
   - **Gemini 3.8** (configurado mediante la variable `GEMINI_3_8` en `.env`).
   - **Qwen3-4B** (`qwen3:4b-instruct`) ejecutado de forma local mediante **Ollama**.
 - **Configuración separada (nube vs. local):** La configuración de modelos de terceros (`LMM_config.py`) y la del modelo local (`local_LLM_config.py`) están divididas en archivos independientes para facilitar su mantenimiento o desactivación.
-- **Memoria conversacional:** Conserva el mensaje de sistema y los últimos 10 mensajes del historial durante la sesión activa.
+- **Memoria conversacional compartida:** Conserva el mensaje de sistema junto con los últimos 10 mensajes (preguntas del usuario y respuestas del asistente) durante la sesión activa, permitiendo cambiar de modelo sin perder el contexto.
 - **Interfaz web interactiva:** Chat en tiempo real con selector desplegable de modelos, indicador de carga y manejo visual de errores.
 - **Backend ligero:** Servido con FastAPI y Uvicorn.
 
@@ -61,7 +61,7 @@ Si prefieres trabajar únicamente con los modelos de Google Gemini y no deseas i
 ## Requisitos previos
 
 - **Python 3.10 o superior** instalado.
-- **Clave API de Google Gemini** (para usar `Gemini Flash` y `Gemini 3.8`, google ofrece versiones gratuitas).
+- **Clave API de Google Gemini** (para usar `Gemini Flash` y `Gemini 3.8`; Google ofrece un nivel gratuito).
 - *(Opcional, solo para modo local)* **Ollama** instalado en tu equipo.
 
 ### Requisitos mínimos para el modelo local (`qwen3:4b-instruct`)
@@ -175,4 +175,5 @@ Desde la interfaz podrás escribir tus mensajes y alternar entre **Gemini Flash*
 
 ## Implementaciones futuras / En progreso
 
-- **Memoria persistente entre sesiones:** Guardar y recuperar el historial de conversaciones (por ejemplo, en base de datos o almacenamiento local) para no perder el contexto al reiniciar el servidor o recargar la página.
+- **Memoria persistente entre sesiones:** Guardar y recuperar el historial de conversaciones por usuario/sesión (por ejemplo, en base de datos o almacenamiento local) para no perder el contexto al reiniciar el servidor o recargar la página.
+- **Validación:** Añadir validación de peticiones con Pydantic y manejo estructurado de errores.

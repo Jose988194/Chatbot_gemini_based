@@ -1,5 +1,3 @@
-let savedpasttext = []
-let savedpastresponse = []
 
 // Bring the containers to this script
 const messageContainer = document.getElementById("messages-container");
@@ -16,35 +14,6 @@ dropdownButton.addEventListener("click", () => {
     dropdownOptions.classList.toggle("active");
 });
 
-async function updateModel(selectedModel) {
-    const url = '/current_model';
-    const requestBody = {
-        model: selectedModel
-    };
-
-    try {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(requestBody)
-        });
-
-        if (!response.ok) {
-            throw new Error(`Error HTTP: ${response.status}`);
-        }
-
-        const data = await response.json();
-        return data;
-    } catch (error) {
-        console.error('Error:', error);
-        return null;
-    }
-}
-//Mandamos el modelo al iniciar el servidor
-updateModel(selectedModel)
-
 // Seleccionar modelo
 dropdownOptions.addEventListener("click", (event) => {
     const option = event.target.closest("button");
@@ -57,7 +26,6 @@ dropdownOptions.addEventListener("click", (event) => {
 
     dropdownOptions.classList.remove("active");
     console.log("Modelo seleccionado:", selectedModel);
-    updateModel(selectedModel)
 });
 
 // Add new message function
@@ -80,10 +48,11 @@ const addMessage = (message, role, imgSrc) => {
 };
 
 // Create POST function (Fuera y limpia)
-async function makePostRequest(msg) {
+async function makePostRequest(msg, selectedModel) {
     const url = '/chatbot';
     const requestBody = {
         prompt: msg,
+        model: selectedModel
     };
 
     try {
@@ -117,7 +86,7 @@ const sendMessage = async (message) => {
     messageContainer.appendChild(loadingElement);
     messageContainer.appendChild(loadingTextElement);
 
-    var res = await makePostRequest(message);
+    var res = await makePostRequest(message, selectedModel);
     var data = {"response": res};
 
     const loadanimation = document.querySelector('.loading-animation');
