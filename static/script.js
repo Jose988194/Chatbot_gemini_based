@@ -42,6 +42,8 @@ async function updateModel(selectedModel) {
         return null;
     }
 }
+//Mandamos el modelo al iniciar el servidor
+updateModel(selectedModel)
 
 // Seleccionar modelo
 dropdownOptions.addEventListener("click", (event) => {

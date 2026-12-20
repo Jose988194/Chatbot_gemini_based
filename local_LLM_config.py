@@ -1,4 +1,5 @@
 import ollama
+import re
 
 Qwen_llm = "qwen3:4b-instruct"
 options = {
@@ -14,4 +15,7 @@ def generate_ollama(prompt_txt):
         think=False,
         options=options
     )
-    return response.message.content.strip()
+    text = response.message.content.strip()
+    clear_response = re.sub(r'[^a-zA/-ZáéíóúÁÉÍÓÚñÑ\s]', '', text)
+
+    return clear_response

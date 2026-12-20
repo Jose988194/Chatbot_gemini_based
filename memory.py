@@ -18,4 +18,5 @@ def build_memory(input_text):
     
     messages[:] = [messages[0]] + messages[1:][-10:]
 
+    print(messages)
     return messages
