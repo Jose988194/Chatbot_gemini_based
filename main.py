@@ -2,8 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
-from LMM_config import generate_response
+from LMM_config import generate_Gemini_flash, generate_Gemini_3_8
+from local_LLM_config import generate_ollama
+from memory import build_memory
 import warnings
+import uvicorn
 
 templates = Jinja2Templates(directory="templates")
 app = FastAPI(title="Chatbot")
@@ -20,15 +23,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-messages = [
-    {
-        "role": "system",
-        "content": "You are a helpful assistant. Give short and concise answers in 2-3 lines"
-    }
-    ]
-
-
 @app.get("/")
 async def home(request: Request):
     return templates.TemplateResponse(
@@ -38,18 +32,26 @@ async def home(request: Request):
 
 @app.post("/chatbot")
 async def handle_prompt(request: Request):
-    global messages
 
     data = await request.json()
     input_text = data["prompt"]
+    selected_model = data["model"]  # Default model if not provided
 
-    messages.append({"role": "user", "content": input_text})
-    messages[:] = [messages[0]] + messages[1:][-10:]
+    print("El modelo seleccionado es:", selected_model)
 
-    # Generate a response using the LLM
-    response = generate_response(messages)
-    
-    #Añadimos el prompt y la respuesta al historial
-    messages.append({"role": "assistant", "content": response})
+    messages = build_memory(input_text)
+
+    if selected_model == "gemini_flash":
+        print("Generando respuesta con el modelo Gemini Flash...")
+        response = generate_Gemini_flash(messages)
+    elif selected_model == "gemini_3_8":
+        print("Generando respuesta con el modelo Gemini 3.8...")
+        response = generate_Gemini_3_8(messages)
+    else:
+        print("Generando respuesta con el modelo Ollama...")
+        response = generate_ollama(messages)
 
     return response
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000)

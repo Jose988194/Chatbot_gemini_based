@@ -5,6 +5,30 @@ let savedpastresponse = []
 const messageContainer = document.getElementById("messages-container");
 const messageForm = document.getElementById("message-form");
 const messageInput = document.getElementById("message-input");
+const dropdownButton = document.getElementById("dropdown-button");
+const dropdownOptions = document.getElementById("dropdown-options");
+
+
+let selectedModel = "gemini_flash"; // Default model
+
+// Abrir y cerrar el menú
+dropdownButton.addEventListener("click", () => {
+    dropdownOptions.classList.toggle("active");
+});
+
+// Seleccionar modelo
+dropdownOptions.addEventListener("click", (event) => {
+    const option = event.target.closest("button");
+
+    if (!option) return;
+
+    selectedModel = option.dataset.value;
+
+    dropdownButton.innerHTML = `${option.textContent.trim()} <span>▲</span>`;
+
+    dropdownOptions.classList.remove("active");
+    console.log("Modelo seleccionado:", selectedModel);
+});
 
 // Add new message function
 const addMessage = (message, role, imgSrc) => {
@@ -26,10 +50,11 @@ const addMessage = (message, role, imgSrc) => {
 };
 
 // Create POST function (Fuera y limpia)
-async function makePostRequest(msg) {
+async function makePostRequest(msg, selectedModel) {
     const url = '/chatbot';
     const requestBody = {
-        prompt: msg
+        prompt: msg,
+        model: selectedModel
     };
 
     try {
@@ -63,7 +88,7 @@ const sendMessage = async (message) => {
     messageContainer.appendChild(loadingElement);
     messageContainer.appendChild(loadingTextElement);
 
-    var res = await makePostRequest(message);
+    var res = await makePostRequest(message, selectedModel);
     var data = {"response": res};
 
     const loadanimation = document.querySelector('.loading-animation');

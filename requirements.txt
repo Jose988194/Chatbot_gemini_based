@@ -86,6 +86,7 @@ httpx==0.29.0
     #   fastapi
     #   fastapi-cloud-cli
     #   langchain-core
+    #   ollama
 httpx2==2.18.1
     # via
     #   fastapi
@@ -122,6 +123,8 @@ mdurl==0.1.2
     # via markdown-it-py
 meteorjson==3.13.0
     # via langsmith
+ollama==0.6.5
+    # via -r requirements.in
 opentelemetry-api==1.46.1
     # via
     #   fastapi
@@ -170,6 +173,7 @@ pydantic[email]==2.14.4
     #   langchain-core
     #   langchain-google-genai
     #   langsmith
+    #   ollama
     #   pydantic-extra-types
     #   pydantic-settings
     #   typer
