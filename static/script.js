@@ -16,6 +16,33 @@ dropdownButton.addEventListener("click", () => {
     dropdownOptions.classList.toggle("active");
 });
 
+async function updateModel(selectedModel) {
+    const url = '/current_model';
+    const requestBody = {
+        model: selectedModel
+    };
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+            throw new Error(`Error HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error:', error);
+        return null;
+    }
+}
+
 // Seleccionar modelo
 dropdownOptions.addEventListener("click", (event) => {
     const option = event.target.closest("button");
@@ -28,6 +55,7 @@ dropdownOptions.addEventListener("click", (event) => {
 
     dropdownOptions.classList.remove("active");
     console.log("Modelo seleccionado:", selectedModel);
+    updateModel(selectedModel)
 });
 
 // Add new message function
@@ -50,11 +78,10 @@ const addMessage = (message, role, imgSrc) => {
 };
 
 // Create POST function (Fuera y limpia)
-async function makePostRequest(msg, selectedModel) {
+async function makePostRequest(msg) {
     const url = '/chatbot';
     const requestBody = {
         prompt: msg,
-        model: selectedModel
     };
 
     try {
@@ -88,7 +115,7 @@ const sendMessage = async (message) => {
     messageContainer.appendChild(loadingElement);
     messageContainer.appendChild(loadingTextElement);
 
-    var res = await makePostRequest(message, selectedModel);
+    var res = await makePostRequest(message);
     var data = {"response": res};
 
     const loadanimation = document.querySelector('.loading-animation');
