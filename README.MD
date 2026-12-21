@@ -11,7 +11,8 @@ Aplicación web de chatbot impulsada por inteligencia artificial, desarrollada c
   - **Gemini 3.8** (configurado mediante la variable `GEMINI_3_8` en `.env`).
   - **Qwen3-4B** (`qwen3:4b-instruct`) ejecutado de forma local mediante **Ollama**.
 - **Configuración separada (nube vs. local):** La configuración de modelos de terceros (`LMM_config.py`) y la del modelo local (`local_LLM_config.py`) están divididas en archivos independientes para facilitar su mantenimiento o desactivación.
-- **Memoria conversacional compartida:** Conserva el mensaje de sistema junto con los últimos 10 mensajes (preguntas del usuario y respuestas del asistente) durante la sesión activa, permitiendo cambiar de modelo sin perder el contexto.
+- **Memoria persistente con SQLite:** Guarda y recupera el historial de conversaciones por sesión (`session_id`) en una base de datos local SQLite (`chat_history.db`), conservando el contexto al recargar la página o reiniciar el servidor, con opción de iniciar una nueva conversación (`+ Nuevo chat`).
+- **Validación con Pydantic:** Las peticiones al endpoint `/chatbot` se validan automáticamente mediante esquemas Pydantic.
 - **Interfaz web interactiva:** Chat en tiempo real con selector desplegable de modelos, indicador de carga y manejo visual de errores.
 - **Backend ligero:** Servido con FastAPI y Uvicorn.
 
@@ -24,7 +25,7 @@ Proyecto/
 ├── main.py               # Servidor FastAPI, rutas principales y configuración de CORS
 ├── LMM_config.py         # Configuración de modelos de terceros (Google Gemini)
 ├── local_LLM_config.py   # Configuración del modelo local (Ollama - qwen3:4b-instruct)
-├── memory.py             # Gestión del historial de mensajes y prompt de sistema
+├── memory.py             # Memoria persistente con SQLite (chat_history.db) y prompt de sistema
 ├── templates/
 │   └── index.html        # Interfaz principal del chatbot (Jinja2)
 ├── static/
@@ -169,11 +170,12 @@ Desde la interfaz podrás escribir tus mensajes y alternar entre **Gemini Flash*
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
 | `GET` | `/` | Renderiza la interfaz web del chatbot (`templates/index.html`). |
-| `POST` | `/chatbot` | Recibe un JSON con `prompt` y `model` (`"gemini_flash"`, `"gemini_3_8"` o `"qwen3:4b-instruct"`) y devuelve la respuesta generada. |
+| `GET` | `/history` | Devuelve el historial guardado en SQLite para un `session_id` (`?session_id=...`). |
+| `POST` | `/chatbot` | Recibe un JSON validado con Pydantic (`prompt`, `model` y `session_id`), guarda el intercambio en SQLite y devuelve la respuesta generada. |
 
 ---
 
 ## Implementaciones futuras / En progreso
 
-- **Memoria persistente entre sesiones:** Guardar y recuperar el historial de conversaciones por usuario/sesión (por ejemplo, en base de datos o almacenamiento local) para no perder el contexto al reiniciar el servidor o recargar la página.
-- **Validación:** Añadir validación de peticiones con Pydantic y manejo estructurado de errores.
+- **Sistema RAG sobre PDFs técnicos:** Indexación de documentos en base vectorial para responder preguntas especializadas con citas de documento y número de página.
+- **Manejo estructurado de errores:** Respuestas controladas ante fallos de red, cuotas de API o desconexión de Ollama.
