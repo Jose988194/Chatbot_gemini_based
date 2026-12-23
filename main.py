@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from LMM_config import generate_Gemini, Gemini_flash, Gemini_3_8
 from local_LLM_config import generate_ollama
 from memory import init_db, save_message, get_history
+from rag import retrieve_context
 from typing import Literal
 from pydantic import BaseModel
 import warnings
@@ -48,6 +49,22 @@ def handle_prompt(req: ChatRequest):
 
     save_message(req.session_id, role="user", content=req.prompt)
     messages = get_history(req.session_id, limit=10, include_system=True)
+
+    context = retrieve_context(req.prompt, k=4)
+
+    if context:
+        rag_instruction = (
+            "\n\nUsa la siguiente información de los documentos oficiales de la empresa para responder. "
+            "Si la respuesta está en el contexto, cita siempre la fuente y el número de página "
+            "(por ejemplo: [Fuente: archivo.pdf, pág. 1]). "
+            "Si la información NO aparece en el contexto proporcionado, indícalo claramente "
+            "en lugar de inventar datos.\n\n"
+            f"CONTEXTO DE DOCUMENTOS:\n{context}"
+        )
+        messages[0] = {
+            "role": "system",
+            "content": messages[0]["content"] + rag_instruction
+        }
 
     if req.model == "gemini_flash":
         print("Generando respuesta con gemini flash")
